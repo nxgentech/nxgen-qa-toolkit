@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nxgen-qa-toolkit"
+version = "1.0.0"
+description = "Cross-platform software quality assurance, backup verification, checkpoint, and release readiness toolkit."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "NxGen Tech" },
+]
+keywords = ["qa", "quality-assurance", "checksum", "backup", "release-readiness", "cli", "sqlite"]
+classifiers = [
+    # Intentionally retained at 4 - Beta until Linux/macOS CI runs verify multi-OS stability.
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "typer>=0.12.0,<1.0.0",
+    "rich>=13.7.0,<15.0.0",
+    "pydantic>=2.7.0,<3.0.0",
+    "jinja2>=3.1.4,<4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0,<9.0.0",
+    "pytest-cov>=5.0.0,<7.0.0",
+    "ruff>=0.5.0,<1.0.0",
+    "build>=1.2.0,<2.0.0",
+]
+
+[project.scripts]
+nxgen-qa = "nxgen_qa.cli.app:main"
+
+[project.urls]
+Homepage = "https://github.com/nxgentech/nxgen-qa-toolkit"
+Repository = "https://github.com/nxgentech/nxgen-qa-toolkit"
+Issues = "https://github.com/nxgentech/nxgen-qa-toolkit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nxgen_qa"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/examples",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/pyproject.toml",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::pytest.PytestCollectionWarning"]
+
+[tool.coverage.run]
+source = ["nxgen_qa"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 90

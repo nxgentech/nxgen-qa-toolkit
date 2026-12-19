@@ -1,0 +1,4 @@
+id,title,description,module,priority,status,preconditions,steps,expected_result,actual_result,tags,assignee,defect_ref
+SYN-0001,Application starts cleanly,Synthetic smoke test for startup.,core,critical,passed,Python 3.12 installed,Run app entrypoint | Check exit code,Exits 0 cleanly,Exited 0,"smoke,synthetic",demo-qa,
+SYN-0002,Export handles empty list,Synthetic boundary test for empty dataset.,reports,medium,passed,No records present,Generate CSV report,Header row only,Header row verified,"boundary,synthetic",demo-qa,
+SYN-0003,Backup detects single-byte drift,Synthetic integrity verification case.,backup,high,pending,Backup copy created,Flip one byte | Run backup verify,Returns exit code 3,,"backup,synthetic",demo-qa,

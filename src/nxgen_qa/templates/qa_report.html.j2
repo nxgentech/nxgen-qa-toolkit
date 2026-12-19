@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ bundle.project_name }} — QA Report</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --pass: #1a7f37;
+      --fail: #cf222e;
+      --warn: #9a6700;
+      --info: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .card .label { color: var(--muted); font-size: 0.85rem; }
+    .card .value { font-size: 1.6rem; font-weight: 600; margin-top: 4px; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    section h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f0f3f6; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-passed, .badge-ready { background: #dafbe1; color: var(--pass); }
+    .badge-failed, .badge-blocked { background: #ffebe9; color: var(--fail); }
+    .badge-warning, .badge-ready_with_warnings, .badge-in_progress { background: #fff8c5; color: var(--warn); }
+    .badge-pending, .badge-skipped { background: #eaeef2; color: var(--muted); }
+    footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>{{ bundle.project_name }} — QA Report</h1>
+      <div class="meta">
+        Project Version: <strong>{{ bundle.project_version }}</strong> |
+        Generated: {{ bundle.generated_at }} |
+        NxGen QA Toolkit v{{ bundle.toolkit_version }}
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Total Test Cases</div>
+        <div class="value">{{ bundle.test_summary.total }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Executed</div>
+        <div class="value">{{ bundle.test_summary.executed_count }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Passed</div>
+        <div class="value" style="color: var(--pass);">{{ bundle.test_summary.by_status.get("passed", 0) }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Failed</div>
+        <div class="value" style="color: var(--fail);">{{ bundle.test_summary.by_status.get("failed", 0) }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Pending</div>
+        <div class="value">{{ bundle.test_summary.by_status.get("pending", 0) }}</div>
+      </div>
+      <div class="card">
+        <div class="label">Pass Rate</div>
+        <div class="value">
+          {% if bundle.test_summary.pass_rate_percent is not none %}
+            {{ "%.2f"|format(bundle.test_summary.pass_rate_percent) }}%
+          {% else %}
+            N/A
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Operational Status</h2>
+      <table>
+        <thead>
+          <tr><th>Check</th><th>Status</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Latest Integrity Manifest</td>
+            <td>{% if bundle.latest_manifest %}<span class="badge badge-passed">RECORDED</span>{% else %}<span class="badge badge-skipped">Not yet executed</span>{% endif %}</td>
+            <td>{% if bundle.latest_manifest %}{{ bundle.latest_manifest.name }} ({{ bundle.latest_manifest.file_count }} files, {{ bundle.latest_manifest.created_at }}){% else %}No manifest recorded.{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Latest Backup Verification</td>
+            <td>{% if bundle.latest_backup %}<span class="badge badge-{{ bundle.latest_backup.status }}">{{ bundle.latest_backup.status }}</span>{% else %}<span class="badge badge-skipped">Not yet executed</span>{% endif %}</td>
+            <td>{% if bundle.latest_backup %}Matched: {{ bundle.latest_backup.matched_count }}, Missing: {{ bundle.latest_backup.missing_files|length }}, Mismatched: {{ bundle.latest_backup.mismatched_files|length }} ({{ bundle.latest_backup.verified_at }}){% else %}No backup verification recorded.{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Latest Checkpoint</td>
+            <td>{% if bundle.latest_checkpoint %}<span class="badge badge-passed">RECORDED</span>{% else %}<span class="badge badge-skipped">Not yet executed</span>{% endif %}</td>
+            <td>{% if bundle.latest_checkpoint %}{{ bundle.latest_checkpoint.label }} ({{ bundle.latest_checkpoint.file_count }} files, {{ bundle.latest_checkpoint.created_at }}){% else %}No checkpoint recorded.{% endif %}</td>
+          </tr>
+          <tr>
+            <td>Release Readiness</td>
+            <td>{% if bundle.latest_release %}<span class="badge badge-{{ bundle.latest_release.status }}">{{ bundle.latest_release.status }}</span>{% else %}<span class="badge badge-skipped">Not yet executed</span>{% endif %}</td>
+            <td>{% if bundle.latest_release %}Version {{ bundle.latest_release.version }} — Blockers: {{ bundle.latest_release.blockers_count }}, Warnings: {{ bundle.latest_release.warnings_count }}{% else %}No release check recorded.{% endif %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Test Cases ({{ bundle.test_cases|length }})</h2>
+      {% if bundle.test_cases %}
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Title</th><th>Module</th><th>Priority</th><th>Status</th><th>Updated</th></tr>
+        </thead>
+        <tbody>
+          {% for case in bundle.test_cases %}
+          <tr>
+            <td><code>{{ case.id }}</code></td>
+            <td>{{ case.title }}</td>
+            <td>{{ case.module }}</td>
+            <td>{{ case.priority.value }}</td>
+            <td><span class="badge badge-{{ case.status.value }}">{{ case.status.value }}</span></td>
+            <td>{{ case.updated_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="meta">No test cases recorded.</p>
+      {% endif %}
+    </section>
+
+    <footer>
+      Generated locally by NxGen QA Toolkit v{{ bundle.toolkit_version }} (MIT License). All metrics reflect recorded project data only.
+    </footer>
+  </div>
+</body>
+</html>

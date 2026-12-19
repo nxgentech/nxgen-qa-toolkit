@@ -1,0 +1,37 @@
+# Synthetic Example Project Configuration (NxGen QA Toolkit)
+
+[project]
+name = "Synthetic Demo App"
+version = "0.1.0"
+root = "."
+data_dir = ".nxgen-qa"
+
+[database]
+path = ".nxgen-qa/qa.db"
+
+[integrity]
+algorithm = "sha256"
+chunk_size_bytes = 65536
+follow_symlinks = false
+exclude = [".git/**", ".nxgen-qa/**", ".venv/**", "__pycache__/**", "*.pyc"]
+
+[backup]
+verify_hashes = true
+allow_extra = false
+max_age_days = 7
+
+[release]
+min_test_cases = 2
+block_on_failed_critical = true
+block_on_failed_tests = false
+min_pass_rate = 80.0
+require_backup_verified = false
+require_checkpoint = false
+require_integrity_manifest = false
+required_files = ["nxgen-qa.toml"]
+
+[logging]
+level = "INFO"
+file_enabled = true
+max_bytes = 5242880
+backup_count = 3

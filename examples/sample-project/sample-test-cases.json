@@ -1,0 +1,15 @@
+[
+  {
+    "id": "SYN-0004",
+    "title": "Dashboard renders without ANSI colors",
+    "description": "Synthetic accessibility check with NO_COLOR=1.",
+    "module": "dashboard",
+    "priority": "low",
+    "status": "pending",
+    "preconditions": "Initialized workspace",
+    "steps": ["Set NO_COLOR=1", "Run nxgen-qa dashboard"],
+    "expected_result": "Plain readable text without escape sequences",
+    "tags": ["dashboard", "synthetic"],
+    "assignee": "demo-qa"
+  }
+]
